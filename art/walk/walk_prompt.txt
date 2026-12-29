@@ -1,0 +1,18 @@
+Create a pixel art sprite sheet for a small desk pet cat game.
+
+Attach: art/walk/walk_ref_4frames.png (current walk sheet, correct size and layout).
+Use the attached sheet for the cat's exact look, colours, pixel style, size and poses: frame 1 is the paw-forward pose, frame 2 is the legs-together pose, frame 3 is the other paw forward, frame 4 is the legs-together pose. Redraw the 4 frames clean and sharp at the SAME size. Do not make the cat smaller.
+
+LAYOUT: one horizontal row of 4 equal square frames, 400x400 pixels each (1600x400 total), exact same size, no gaps. Flat solid magenta background (#FF00FF). Leave a magenta margin of about 60 pixels on all sides of the cat; the cat must not touch any frame edge or the image edge. No grid lines, no borders, no text, no labels, no shadow, no extra objects.
+
+CAT: the same grey tabby cat as in the attached sheet: short grey fur with darker stripes, big amber eyes, pink ears and nose, white muzzle, white chest and white paws, chubby cute body, SIDE view, walking to the RIGHT, full body, four legs, striped tail up and curved. The cat must be about 270 pixels tall (same height as the cat in the attached sheet), feet on the same ground line in all 4 frames, body in the middle of each frame.
+
+ANIMATION "walk", 4 frames, played left to right, 7 frames per second, loops:
+1. front-left paw forward, back-right paw back, body normal (same pose as frame 1 of the attached sheet)
+2. legs together under the body, body raised a little (same pose as frame 2)
+3. front-right paw forward, back-left paw back, body normal (same pose as frame 3)
+4. legs together under the body, body raised a little (same pose as frame 4)
+
+IMPORTANT: all 4 frames must have the same cat size and the cat must stay in the middle of the frame. The game mirrors the frames to walk left. Do not add a ground, grass, shadow, collar or motion lines.
+
+After you have the new picture: save it as art/anims/06_walk.png and tell me. Then I cut the 4 frames and update the turn animation to the new size.

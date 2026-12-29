@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cat animation guide</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 24px; background: #1c1f26; color: #e8e8ea;
+         font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  p.lead { margin: 0 0 18px; color: #a9b0bd; max-width: 860px; }
+  .rules { background: #242833; border: 1px solid #343a48; border-radius: 8px;
+           padding: 12px 16px; margin: 0 0 24px; max-width: 860px; }
+  .rules ul { margin: 6px 0 0; padding-left: 18px; }
+  .anim { background: #242833; border: 1px solid #343a48; border-radius: 8px;
+          padding: 14px 16px; margin: 0 0 16px; }
+  .head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; margin-bottom: 10px; }
+  .head h2 { margin: 0; font-size: 17px; }
+  .tag { font-size: 13px; color: #0e1116; background: #9fd0ff; border-radius: 4px; padding: 1px 7px; }
+  .tag.alt { background: #ffd28a; }
+  .tag.ok { background: #9ff0b0; }
+  .tag.todo { background: #ff9f9f; }
+  .frames { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .cell { width: 96px; height: 96px; box-sizing: border-box; border: 1px dashed #55607a;
+          border-radius: 4px; position: relative; display: flex; align-items: flex-end;
+          justify-content: center; background: #2e3340; }
+  .cell.ref { border-style: solid; border-color: #9fd0ff; }
+  .cell img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+  .cell span { position: absolute; top: 3px; left: 5px; font-size: 12px; color: #7f8aa0; }
+  .note { font-size: 13px; color: #a9b0bd; margin: 0 0 10px; }
+  pre { margin: 0; padding: 10px 12px; background: #14171d; border: 1px solid #343a48;
+        border-radius: 6px; white-space: pre-wrap; font: 13px/1.45 Consolas, monospace; color: #d7dde8; }
+  button.copy { margin-top: 8px; background: #9fd0ff; color: #0e1116; border: 0;
+                border-radius: 5px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  button.copy:hover { background: #b9ddff; }
+  .scale { font-size: 13px; color: #a9b0bd; margin-bottom: 12px; }
+  h2.sec { margin: 26px 0 6px; font-size: 19px; }
+</style>
+</head>
+<body>
+<h1>Cat animation guide</h1>
+<p class="lead">Draw each animation as its own sheet. The frame boxes below show the plan:
+each box is 96 x 96 pixels. Box 1 shows your current cat sprite as a size reference, not the pose to draw.</p>
+
+<div class="rules">
+  <b>Rules for every sheet</b>
+  <ul>
+    <li>Canvas: 96 x 96 px for each frame. One horizontal row of frames. No gaps between frames.</li>
+    <li>Background: flat magenta (FF00FF). It is removed later. Do not use white.</li>
+    <li>Transparent PNG after cleanup (Piskel export). No grid lines, no text, no shadow.</li>
+    <li>Same cat, same size, same ground line in every frame. Feet on the bottom line (about 6 px from the bottom).</li>
+    <li>Leave a magenta margin of about 20 px on all sides. Ears, paws and tail must NOT touch the frame edge.</li>
+    <li>Cat is about 64 px wide in the 96 px box, so there is room for paws and shake.</li>
+    <li>Give the AI your cat photo + your current sprite as reference. Ask for the same size as the sprite.</li>
+  </ul>
+</div>
+
+<div class="scale">Preview is shown at 1:1 (96 px boxes). The real screen is 320 x 240 px, so this is about the true size.</div>
+
+<h2 class="sec">Transitions (smooth pose changes)</h2>
+<p class="lead">Each transition sheet connects two poses. Image A is the picture on screen now (the last frame of the current animation, or the still pose).
+Image B is the picture the next animation starts from (for the walk, that is the legs-together frame walk_6). A and B are both real files that you already have.
+<br>Attach A and B to Gemini. Frame 1 of the sheet is an exact copy of A, the last frame is an exact copy of B, and in between are 2 new drawings (3 for the turn).
+<br>Play the sheet forward to go from A to B, and backward to go back from B to A, so one sheet covers both ways.
+<br>When I cut the sheet, I throw away the two copied end frames and use your real A and B pictures there, so the join is exact.
+<br>All ten sheets (T1 to T10) are saved (art/anims/07 to 16) and cut into game frames.</p>
+<div id="trans"></div>
+
+<h2 class="sec">Animations</h2>
+<div id="list"></div>
+
+<script>
+const FR = 96;
+const anims = [
+  {
+    id: "01", slug: "play_ball", title: "Play with yarn ball", frames: 6, fps: 8, play: "loop",
+    ref: "sit.png",
+    note: "Do NOT draw the ball. The ball is made by code and bounces. Draw only the cat reaching and tapping.",
+    labels: ["ready, paws lifted", "lean left, paw high", "tap down", "upright", "lean right, paw high", "tap down"],
+    prompt: `Create a pixel art sprite sheet for a small desk pet cat game.
+Use the attached cat photo for the cat's look and the attached sprite for style and size.
+
+LAYOUT: one horizontal row of 6 equal square frames, 96x96 pixels each, exact same size, no gaps. Flat solid magenta background (#FF00FF). Leave a magenta margin of about 20 pixels on all sides of the cat; the cat must not touch any frame edge or the image edge. No grid lines, no borders, no text, no labels, no shadow, no extra objects.
+
+CAT: same grey tabby cat in every frame: short grey fur with darker stripes, big amber eyes, pink ears and nose, white muzzle and chest, chubby cute body, full body, front view, about 64 pixels wide, feet on the same ground line.
+
+ANIMATION "play_ball", 6 frames, played left to right, 8 frames per second, loops:
+1. cat sits upright, both front paws lifted a little, eyes wide and happy, looking down
+2. cat leans to its left (viewer right), left front paw raised high, ready to hit
+3. cat leans and taps down with that paw, paw low near the ground
+4. cat upright again, head turned toward the viewer
+5. cat leans to its right (viewer left), right front paw raised high
+6. cat leans and taps down with that paw
+
+IMPORTANT: do not draw any ball, yarn or toy. Do not change the cat's size or position between frames.`
+  },
+  {
+    id: "02", slug: "wake", title: "Wake up from sleep", frames: 5, fps: 6, play: "once",
+    ref: "sleepy.png",
+    note: "Plays one time when the cat wakes up. About 0.9 second.",
+    labels: ["curled asleep", "eyes half open", "head lifted", "big stretch", "sit alert"],
+    prompt: `Create a pixel art sprite sheet for a small desk pet cat game.
+Use the attached cat photo for the cat's look and the attached sprite for style and size.
+
+LAYOUT: one horizontal row of 5 equal square frames, 96x96 pixels each, exact same size, no gaps. Flat solid magenta background (#FF00FF). Leave a magenta margin of about 20 pixels on all sides of the cat; the cat must not touch any frame edge or the image edge. No grid lines, no borders, no text, no labels, no shadow, no extra objects.
+
+CAT: same grey tabby cat in every frame: short grey fur with darker stripes, big amber eyes, pink ears and nose, white muzzle and chest, chubby cute body, full body, front view, about 64 pixels wide, feet on the same ground line.
+
+ANIMATION "wake", 5 frames, played left to right, 6 frames per second, plays once:
+1. cat curled up on the ground, eyes closed, tail wrapped around the body
+2. same curled pose, eyes half open, one ear twitching
+3. head lifted up, eyes opening, looking up
+4. big front stretch: front legs stretched forward low, back raised, mouth small yawn
+5. sitting upright, wide open eyes, ears up, tail up, fully awake
+
+IMPORTANT: do not change the cat's size or position between frames. Do not add a bed, blanket or "Z" letters.`
+  },
+  {
+    id: "03", slug: "go_sleep", title: "Go to sleep", frames: 5, fps: 5, play: "once",
+    ref: "sit.png",
+    note: "The reverse of wake. Plays one time before the screen turns off. About 1 second.",
+    labels: ["sitting", "yawn", "head low", "crouch down", "curled asleep"],
+    prompt: `Create a pixel art sprite sheet for a small desk pet cat game.
+Use the attached cat photo for the cat's look and the attached sprite for style and size.
+
+LAYOUT: one horizontal row of 5 equal square frames, 96x96 pixels each, exact same size, no gaps. Flat solid magenta background (#FF00FF). Leave a magenta margin of about 20 pixels on all sides of the cat; the cat must not touch any frame edge or the image edge. No grid lines, no borders, no text, no labels, no shadow, no extra objects.
+
+CAT: same grey tabby cat in every frame: short grey fur with darker stripes, big amber eyes, pink ears and nose, white muzzle and chest, chubby cute body, full body, front view, about 64 pixels wide, feet on the same ground line.
+
+ANIMATION "go_sleep", 5 frames, played left to right, 5 frames per second, plays once:
+1. cat sitting upright, eyes open but sleepy
+2. big yawn, mouth open, eyes closed
+3. head lowered, eyes half closed
+4. body crouching down to the ground, paws tucked under
+5. curled up asleep, eyes closed, tail wrapped around the body
+
+IMPORTANT: do not change the cat's size or position between frames. Do not add a bed, blanket or "Z" letters.`
+  },
+  {
+    id: "04", slug: "clean_snow", title: "Clean the snow off", frames: 6, fps: 8, play: "once",
+    ref: "sit.png",
+    note: "Shake frames 1-3 are the same idea as clean_wet. You can copy them to save work.",
+    labels: ["shake left", "shake right", "shake left", "sit calm", "lick paw", "wipe face"],
+    prompt: `Create a pixel art sprite sheet for a small desk pet cat game.
+Use the attached cat photo for the cat's look and the attached sprite for style and size.
+
+LAYOUT: one horizontal row of 6 equal square frames, 96x96 pixels each, exact same size, no gaps. Flat solid magenta background (#FF00FF). Leave a magenta margin of about 20 pixels on all sides of the cat; the cat must not touch any frame edge or the image edge. No grid lines, no borders, no text, no labels, no shadow, no extra objects.
+
+CAT: same grey tabby cat in every frame: short grey fur with darker stripes, big amber eyes, pink ears and nose, white muzzle and chest, chubby cute body, full body, front view, about 64 pixels wide, feet on the same ground line.
+
+ANIMATION "clean_snow", 6 frames, played left to right, 8 frames per second, plays once:
+1. cat shaking: body twisted to the left, fur puffed out, eyes squeezed shut, mouth small
+2. cat shaking: body twisted to the right, fur puffed out, eyes squeezed shut
+3. cat shaking: body twisted to the left again, ears flat
+4. cat sitting calm, eyes open, fur smooth again
+5. cat lifting one front paw and licking it, pink tongue out
+6. cat wiping its face with the paw, paw on the cheek, eyes half closed
+
+IMPORTANT: do not draw snow, snowflakes, water drops or motion lines; the game adds them. Do not change the cat's size or position between frames.`
+  },
+  {
+    id: "05", slug: "clean_wet", title: "Clean the water off", frames: 7, fps: 8, play: "once",
+    ref: "wet.png",
+    note: "Same shake as clean_snow, but the fur starts wet and spiky, then gets fluffy. The last 2 frames can copy clean_snow.",
+    labels: ["shake left, wet fur", "shake right, wet fur", "shake left", "shake right, fluffy", "sit fluffy", "lick paw", "wipe head"],
+    prompt: `Create a pixel art sprite sheet for a small desk pet cat game.
+Use the attached cat photo for the cat's look and the attached sprite for style and size.
+
+LAYOUT: one horizontal row of 7 equal square frames, 96x96 pixels each, exact same size, no gaps. Flat solid magenta background (#FF00FF). Leave a magenta margin of about 20 pixels on all sides of the cat; the cat must not touch any frame edge or the image edge. No grid lines, no borders, no text, no labels, no shadow, no extra objects.
+
+CAT: same grey tabby cat in every frame: short grey fur with darker stripes, big amber eyes, pink ears and nose, white muzzle and chest, chubby cute body, full body, front view, about 64 pixels wide, feet on the same ground line.
+
+ANIMATION "clean_wet", 7 frames, played left to right, 8 frames per second, plays once:
+1. cat shaking: body twisted to the left, wet spiky fur, ears flat, eyes squeezed shut
+2. cat shaking: body twisted to the right, wet spiky fur, eyes squeezed shut
+3. cat shaking: body twisted to the left, fur starting to fluff up
+4. cat shaking: body twisted to the right, fur very fluffy and round
+5. cat sitting upright with fluffy fur, eyes open, relieved face
+6. cat lifting one front paw and licking it, pink tongue out
+7. cat wiping its head with the paw, paw on top of the head, eyes half closed
+
+IMPORTANT: do not draw water drops, puddles or motion lines; the game adds them. Do not change the cat's size or position between frames.`
+  },
+  {
+    id: "06", slug: "walk", title: "Walk around", frames: 4, fps: 7, play: "loop",
+    ref: "anim/walk_1.png",
+    note: "NEW SHEET NEEDED: the old walk cat was too small (about 62 px, other pictures are 88 px). Attach art/walk/walk_ref_4frames.png (current walk sheet, correct size and layout) and paste the prompt. Side view, facing RIGHT; the game mirrors the frames to walk left. Save the new picture as art/anims/06_walk.png.",
+    labels: ["paw A forward", "legs together", "paw B forward", "legs together"],
+    prompt: `Create a pixel art sprite sheet for a small desk pet cat game.
+
+Attach: art/walk/walk_ref_4frames.png (current walk sheet, correct size and layout).
+Use the attached sheet for the cat's exact look, colours, pixel style, size and poses: frame 1 is the paw-forward pose, frame 2 is the legs-together pose, frame 3 is the other paw forward, frame 4 is the legs-together pose. Redraw the 4 frames clean and sharp at the SAME size. Do not make the cat smaller.
+
+LAYOUT: one horizontal row of 4 equal square frames, 400x400 pixels each (1600x400 total), exact same size, no gaps. Flat solid magenta background (#FF00FF). Leave a magenta margin of about 60 pixels on all sides of the cat; the cat must not touch any frame edge or the image edge. No grid lines, no borders, no text, no labels, no shadow, no extra objects.
+
+CAT: the same grey tabby cat as in the attached sheet: short grey fur with darker stripes, big amber eyes, pink ears and nose, white muzzle, white chest and white paws, chubby cute body, SIDE view, walking to the RIGHT, full body, four legs, striped tail up and curved. The cat must be about 270 pixels tall (same height as the cat in the attached sheet), feet on the same ground line in all 4 frames, body in the middle of each frame.
+
+ANIMATION "walk", 4 frames, played left to right, 7 frames per second, loops:
+1. front-left paw forward, back-right paw back, body normal (same pose as frame 1 of the attached sheet)
+2. legs together under the body, body raised a little (same pose as frame 2)
+3. front-right paw forward, back-left paw back, body normal (same pose as frame 3)
+4. legs together under the body, body raised a little (same pose as frame 4)
+
+IMPORTANT: all 4 frames must have the same cat size and the cat must stay in the middle of the frame. The game mirrors the frames to walk left. Do not add a ground, grass, shadow, collar or motion lines.`
+  }
+];
+
+const list = document.getElementById("list");
+for (const a of anims) {
+  const el = document.createElement("section");
+  el.className = "anim";
+  const head = `<div class="head"><h2>${a.id}. ${a.slug} - ${a.title}</h2>
+    <span class="tag">${a.frames} frames</span>
+    <span class="tag">${a.fps} fps</span>
+    <span class="tag alt">${a.play}</span></div>
+    <p class="note">${a.note}</p>`;
+  let cells = "";
+  for (let i = 0; i < a.frames; i++) {
+    const isRef = i === 0;
+    cells += `<div class="cell${isRef ? " ref" : ""}"><span>${i + 1}${isRef ? " ref" : ""}</span>` +
+             (isRef ? `<img src="sprites/${a.ref}" alt="size reference">` : "") + `</div>`;
+  }
+  el.innerHTML = head +
+    `<div class="frames">${cells}</div>` +
+    `<p class="note">Frame plan: ${a.labels.map((t, i) => (i + 1) + " " + t).join(" | ")}</p>` +
+    `<pre>${a.prompt.replace(/</g, "&lt;")}</pre>` +
+    `<button class="copy">Copy prompt</button>`;
+  el.querySelector("button.copy").onclick = async (e) => {
+    try {
+      await navigator.clipboard.writeText(a.prompt);
+      e.target.textContent = "Copied";
+      setTimeout(() => { e.target.textContent = "Copy prompt"; }, 1500);
+    } catch {
+      e.target.textContent = "Select the text and copy it";
+    }
+  };
+  list.appendChild(el);
+}
+
+const CATLINE = "CAT: same grey tabby cat in every frame: short grey fur with darker stripes, big amber eyes, pink ears and nose, white muzzle and chest, chubby cute body, full body, about 64 pixels wide, feet on the same ground line. The cat must look exactly like the cat in images A and B.";
+function tprompt(o) {
+  const n = o.frames;
+  return "Create an in-between animation sheet for a small desk pet cat game.\n" +
+    "Use the attached images for the cat's exact look, colours, size and pixel style: image A is the pose the cat has now (start pose), image B is the pose the cat changes to (end pose).\n\n" +
+    "LAYOUT: one horizontal row of " + n + " equal square frames, 96x96 pixels each, exact same size, no gaps. Flat solid magenta background (#FF00FF). Leave a magenta margin of about 20 pixels on all sides of the cat; the cat must not touch any frame edge or the image edge. No grid lines, no borders, no text, no labels, no shadow, no extra objects.\n\n" +
+    CATLINE + "\n\n" +
+    "IMPORTANT: frame 1 is an exact copy of image A and frame " + n + " is an exact copy of image B. Do not redraw them. " +
+    (n === 3 ? "Draw only frame 2 as the in-between pose. " : "Draw only frames 2 to " + (n - 1) + " as the in-between poses. ") +
+    "The cat keeps the same size, the same place and the same ground line in all " + n + " frames. " + o.extra + "\n\n" +
+    'ANIMATION "' + o.slug + '", ' + n + " frames, played left to right, 6 frames per second, plays once:\n" +
+    o.beats.map((b, i) => (i + 1) + ". " + b).join("\n");
+}
+
+const trans = [
+  {
+    id: "T1", slug: "sit_happy", title: "Sit to happy (tap hello)", frames: 4, both: true, done: true,
+    refs: { 0: "sit.png", 3: "happy.png" },
+    note: "Attach web/sprites/sit.png as image A and web/sprites/happy.png as image B. Forward: sit -> happy (single tap). Backward: happy -> sit (when the happy pose ends).",
+    labels: ["sit (copy of A)", "eyes half closed, tail starting to rise", "almost happy, tail half up", "happy (copy of B)"],
+    extra: "Do not add hearts, sparkles or motion lines.",
+    beats: [
+      "exact copy of image A: cat sitting upright, front view, eyes open, paws down",
+      "in-between: eyes half closed in a smile, mouth opening in a small smile, tail starting to rise on the right side",
+      "in-between: eyes almost closed, smiling mouth, tail lifted half-way up",
+      "exact copy of image B: cat sitting, front view, eyes closed in a happy smile, tail up on the right side"
+    ]
+  },
+  {
+    id: "T2", slug: "sit_look", title: "Sit to look up (watching the sky)", frames: 4, both: true, done: true,
+    refs: { 0: "sit.png", 3: "look_up.png" },
+    note: "Attach web/sprites/sit.png as image A and web/sprites/look_up.png as image B. Forward: sit -> look up. Backward: look up -> sit.",
+    labels: ["sit (copy of A)", "eyes moving up, head starting to tilt up", "head almost up, body turning a little", "look up (copy of B)"],
+    extra: "Do not add rain, snow, clouds, birds or motion lines.",
+    beats: [
+      "exact copy of image A: cat sitting upright, front view, eyes open, looking straight ahead",
+      "in-between: eyes moving up, ears turning, head starting to tilt up to the viewer's right",
+      "in-between: head almost at the look-up angle, eyes looking up, body turning a little",
+      "exact copy of image B: cat sitting, head tilted up to the side, looking up with big eyes"
+    ]
+  },
+  {
+    id: "T3", slug: "sit_sleepy", title: "Sit to sleepy", frames: 3, both: true, done: true,
+    refs: { 0: "sit.png", 2: "sleepy.png" },
+    note: "Attach web/sprites/sit.png as image A and web/sprites/sleepy.png as image B. Forward: sit -> sleepy (the cat gets drowsy). Backward: sleepy -> sit (the cat wakes up while it is only sleepy). 3 frames: the old middle in-between (eyes fully closed) is left out, so frame 2 goes straight to the sleepy pose.",
+    labels: ["sit (copy of A)", "eyelids drooping, ears relaxing", "sleepy (copy of B)"],
+    extra: 'Do not add "Z" letters or motion lines.',
+    beats: [
+      "exact copy of image A: cat sitting upright, front view, eyes open",
+      "in-between: eyelids drooping, ears relaxing down a little, head starting to sink",
+      "exact copy of image B: cat sitting, eyes half closed, sleepy face, head a little low"
+    ]
+  },
+  {
+    id: "T4", slug: "turn", title: "Sit to side stand (start and end of walk)", frames: 5, both: true, done: true,
+    refs: { 0: "sit.png", 4: "anim/walk_6.png" },
+    note: "Attach web/sprites/sit.png as image A and web/sprites/anim/walk_6.png as image B (the legs-together walk frame). Forward: sit -> walk (before the walk starts). Backward: walk -> sit (the cat stops on walk_6 first, then turns back to front view). This one has 3 new drawings because the cat turns from front view to side view. The cat faces right; the game mirrors the sheet for walking left.",
+    labels: ["front sit (copy of A)", "head turns right, paw lifts", "three-quarter view, standing on 4 paws", "almost side view, legs together", "side stand (copy of B)"],
+    extra: "Do not add a ground, grass, shadow, collar or motion lines.",
+    beats: [
+      "exact copy of image A: front view, cat sitting upright, facing the viewer, paws down",
+      "in-between: front view, head turning to the viewer's right, one front paw lifting, tail starting to rise",
+      "in-between: three-quarter view, cat standing up on four paws, head facing right, tail up",
+      "in-between: almost side view facing right, four legs under the body, legs close together, tail up",
+      "exact copy of image B: side view, cat standing on four paws facing right, legs together, tail up"
+    ]
+  },
+  {
+    id: "T5", slug: "snow_end", title: "End of snow cleaning to sit", frames: 4, both: false, done: true,
+    refs: { 0: "anim/clean_snow_6.png", 3: "sit.png" },
+    note: "Attach web/sprites/anim/clean_snow_6.png as image A and web/sprites/sit.png as image B. Forward: end of the snow shake -> sit.",
+    labels: ["paw on cheek (copy of A)", "paw moving down, eyes opening", "paw almost on the ground", "sit (copy of B)"],
+    extra: "Do not add snow, snowflakes, sparkles or motion lines.",
+    beats: [
+      "exact copy of image A: cat sitting, front view, one front paw raised to its cheek, eyes half closed",
+      "in-between: paw moving down from the cheek, eyes opening",
+      "in-between: paw almost back on the ground, eyes open",
+      "exact copy of image B: cat sitting upright, front view, front paws down, eyes open"
+    ]
+  },
+  {
+    id: "T6", slug: "wet_end", title: "End of water cleaning to sit", frames: 4, both: false, done: true,
+    refs: { 0: "anim/clean_wet_7.png", 3: "sit.png" },
+    note: "Attach web/sprites/anim/clean_wet_7.png as image A and web/sprites/sit.png as image B. Forward: end of the water shake -> sit.",
+    labels: ["paw on forehead (copy of A)", "paw moving down, eyes opening", "paw almost on the ground", "sit (copy of B)"],
+    extra: "Do not add water drops, puddles, sparkles or motion lines.",
+    beats: [
+      "exact copy of image A: cat sitting, front view, one front paw on its forehead, eyes half closed",
+      "in-between: paw moving down from the forehead, eyes opening",
+      "in-between: paw almost back on the ground, eyes open",
+      "exact copy of image B: cat sitting upright, front view, front paws down, eyes open"
+    ]
+  },
+  {
+    id: "T7", slug: "sleepy_fall", title: "Sleepy face to start of lie down", frames: 4, both: false, done: true,
+    refs: { 0: "sleepy.png", 3: "anim/sleep_down_1.png" },
+    note: "Attach web/sprites/sleepy.png as image A and web/sprites/anim/sleep_down_1.png as image B (the first frame of the lie-down animation). Forward: sleepy -> lie down. This fixes the jump between the sleepy picture and the lie-down animation. Look at A and B: the cat is sitting in both, so the change is small (ears lift, head comes up, eyes go from half closed to droopy open).",
+    labels: ["sleepy face (copy of A)", "ears lifting, head coming up a little", "ears up, head almost straight, eyes still heavy", "sleep_down_1 (copy of B)"],
+    extra: 'Do not add a bed, blanket, "Z" letters or motion lines.',
+    beats: [
+      "exact copy of image A: cat sitting, front view, eyes half closed, ears flat, sleepy face, head a little low",
+      "in-between: ears lifting up, head coming up a little, eyes still heavy",
+      "in-between: ears up, head almost straight, body straightening, eyes droopy open",
+      "exact copy of image B: cat sitting upright, front view, ears up, eyes droopy open, head a little low, front paws down"
+    ]
+  },
+  {
+    id: "T8", slug: "wake_end", title: "End of wake animation to sit", frames: 4, both: false, done: true,
+    refs: { 0: "anim/wake_5.png", 3: "sit.png" },
+    note: "Attach web/sprites/anim/wake_5.png as image A and web/sprites/sit.png as image B. Forward: end of the wake animation -> sit.",
+    labels: ["awake sit, tail up (copy of A)", "tail lowering, ears relaxing", "tail almost down", "sit (copy of B)"],
+    extra: "Do not add hearts, sparkles or motion lines.",
+    beats: [
+      "exact copy of image A: cat sitting upright, front view, eyes open, tail up on the right side",
+      "in-between: tail lowering, ears relaxing, body settling",
+      "in-between: tail almost down beside the body, cat relaxed",
+      "exact copy of image B: cat sitting upright, front view, front paws down, eyes open"
+    ]
+  },
+  {
+    id: "T9", slug: "snow_start", title: "Sit to start of snow shake", frames: 4, both: false, done: true,
+    refs: { 0: "sit.png", 3: "anim/clean_snow_1.png" },
+    note: "Attach web/sprites/sit.png as image A and web/sprites/anim/clean_snow_1.png as image B. Forward: sit -> start of the snow shake. If the cat is fully covered by snow, attach web/sprites/snowpile.png as image A instead of sit.png; the prompt stays the same.",
+    labels: ["sit (copy of A)", "eyes narrowing, ears flattening, body starts to twist", "eyes almost shut, body twisted half-way", "start of shake (copy of B)"],
+    extra: "Do not add snow, snowflakes, water drops or motion lines; the game adds them.",
+    beats: [
+      "exact copy of image A: cat sitting upright, front view, eyes open, front paws down",
+      "in-between: eyes narrowing, ears starting to flatten, body starting to twist to the left, tail starting to rise",
+      "in-between: eyes almost shut, ears flat, body twisted half-way to the left, tail up",
+      "exact copy of image B: cat starting to shake, body twisted to the left, ears flat, eyes squeezed shut, tail up"
+    ]
+  },
+  {
+    id: "T10", slug: "wet_start", title: "Sit to start of water shake", frames: 4, both: false, done: true,
+    refs: { 0: "sit.png", 3: "anim/clean_wet_1.png" },
+    note: "Attach web/sprites/sit.png as image A and web/sprites/anim/clean_wet_1.png as image B. Forward: sit -> start of the water shake. If the cat is fully wet, attach web/sprites/wet.png as image A instead of sit.png; the prompt stays the same.",
+    labels: ["sit (copy of A)", "eyes narrowing, ears flattening, fur turns wet", "eyes almost shut, fur wet, body twisted half-way", "start of shake (copy of B)"],
+    extra: "Do not add water drops, puddles or motion lines; the game adds them.",
+    beats: [
+      "exact copy of image A: cat sitting upright, front view, eyes open, front paws down",
+      "in-between: eyes narrowing, ears starting to flatten, fur starting to look wet and spiky, body starting to twist to the left",
+      "in-between: eyes almost shut, ears flat, fur wet and spiky, body twisted half-way to the left",
+      "exact copy of image B: cat starting to shake, body twisted to the left, wet spiky fur, ears flat, eyes squeezed shut"
+    ]
+  }
+];
+
+const tlist = document.getElementById("trans");
+for (const a of trans) {
+  const prompt = tprompt(a);
+  const el = document.createElement("section");
+  el.className = "anim";
+  const head = `<div class="head"><h2>${a.id}. ${a.slug} - ${a.title}</h2>
+    <span class="tag">${a.frames} frames</span>
+    <span class="tag">6 fps</span>
+    <span class="tag alt">${a.both ? "once, both ways" : "once"}</span>
+    <span class="tag ${a.done ? "ok" : "todo"}">${a.done ? "saved" : "to do"}</span></div>
+    <p class="note">${a.note}</p>`;
+  let cells = "";
+  for (let i = 0; i < a.frames; i++) {
+    const src = a.refs[i];
+    cells += `<div class="cell${src ? " ref" : ""}"><span>${i + 1}${src ? " ref" : ""}</span>` +
+             (src ? `<img src="sprites/${src}" alt="pose reference">` : "") + `</div>`;
+  }
+  el.innerHTML = head +
+    `<div class="frames">${cells}</div>` +
+    `<p class="note">Frame plan: ${a.labels.map((t, i) => (i + 1) + " " + t).join(" | ")}</p>` +
+    `<pre>${prompt.replace(/</g, "&lt;")}</pre>` +
+    `<button class="copy">Copy prompt</button>`;
+  el.querySelector("button.copy").onclick = async (e) => {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      e.target.textContent = "Copied";
+      setTimeout(() => { e.target.textContent = "Copy prompt"; }, 1500);
+    } catch {
+      e.target.textContent = "Select the text and copy it";
+    }
+  };
+  tlist.appendChild(el);
+}
+</script>
+</body>
+</html>

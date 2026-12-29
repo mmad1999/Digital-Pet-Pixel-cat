@@ -1,0 +1,66 @@
+{
+  "sit": {
+    "w": 64,
+    "h": 88,
+    "srcW": 136,
+    "srcH": 186,
+    "block": 2.11,
+    "gridErr": 0
+  },
+  "blink": {
+    "w": 64,
+    "h": 88,
+    "srcW": 136,
+    "srcH": 186,
+    "block": 2.11,
+    "gridErr": 0
+  },
+  "happy": {
+    "w": 70,
+    "h": 88,
+    "srcW": 148,
+    "srcH": 185,
+    "block": 2.11,
+    "gridErr": 0
+  },
+  "look_up": {
+    "w": 72,
+    "h": 89,
+    "srcW": 153,
+    "srcH": 189,
+    "block": 2.11,
+    "gridErr": 0
+  },
+  "stretch": {
+    "w": 93,
+    "h": 93,
+    "srcW": 197,
+    "srcH": 197,
+    "block": 2.11,
+    "gridErr": 0
+  },
+  "sleepy": {
+    "w": 64,
+    "h": 88,
+    "srcW": 136,
+    "srcH": 185,
+    "block": 2.11,
+    "gridErr": 0
+  },
+  "wet": {
+    "w": 74,
+    "h": 88,
+    "srcW": 156,
+    "srcH": 185,
+    "block": 2.11,
+    "gridErr": 0
+  },
+  "snowpile": {
+    "w": 64,
+    "h": 89,
+    "srcW": 136,
+    "srcH": 189,
+    "block": 2.11,
+    "gridErr": 0
+  }
+}

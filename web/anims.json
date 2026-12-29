@@ -1,0 +1,206 @@
+{
+  "wake": {
+    "fps": 6,
+    "loop": false,
+    "frames": 5,
+    "w": 100,
+    "h": 87,
+    "files": [
+      "wake_1.png",
+      "wake_2.png",
+      "wake_3.png",
+      "wake_4.png",
+      "wake_5.png"
+    ]
+  },
+  "sleep_down": {
+    "fps": 5,
+    "loop": false,
+    "frames": 5,
+    "w": 96,
+    "h": 88,
+    "files": [
+      "sleep_down_1.png",
+      "sleep_down_2.png",
+      "sleep_down_3.png",
+      "sleep_down_4.png",
+      "sleep_down_5.png"
+    ]
+  },
+  "clean_snow": {
+    "fps": 8,
+    "loop": false,
+    "frames": 6,
+    "w": 108,
+    "h": 89,
+    "files": [
+      "clean_snow_1.png",
+      "clean_snow_2.png",
+      "clean_snow_3.png",
+      "clean_snow_4.png",
+      "clean_snow_5.png",
+      "clean_snow_6.png"
+    ]
+  },
+  "clean_wet": {
+    "fps": 8,
+    "loop": false,
+    "frames": 7,
+    "w": 94,
+    "h": 87,
+    "files": [
+      "clean_wet_1.png",
+      "clean_wet_2.png",
+      "clean_wet_3.png",
+      "clean_wet_4.png",
+      "clean_wet_5.png",
+      "clean_wet_6.png",
+      "clean_wet_7.png"
+    ]
+  },
+  "walk": {
+    "fps": 8,
+    "loop": true,
+    "frames": 6,
+    "w": 104,
+    "h": 88,
+    "files": [
+      "walk_1.png",
+      "walk_2.png",
+      "walk_3.png",
+      "walk_4.png",
+      "walk_5.png",
+      "walk_6.png"
+    ]
+  },
+  "sit_happy": {
+    "fps": 6,
+    "loop": false,
+    "frames": 4,
+    "w": 90,
+    "h": 88,
+    "files": [
+      "sit_happy_1.png",
+      "sit_happy_2.png",
+      "sit_happy_3.png",
+      "sit_happy_4.png"
+    ]
+  },
+  "sit_look": {
+    "fps": 6,
+    "loop": false,
+    "frames": 4,
+    "w": 86,
+    "h": 89,
+    "files": [
+      "sit_look_1.png",
+      "sit_look_2.png",
+      "sit_look_3.png",
+      "sit_look_4.png"
+    ]
+  },
+  "sit_sleepy": {
+    "fps": 6,
+    "loop": false,
+    "frames": 3,
+    "w": 78,
+    "h": 88,
+    "files": [
+      "sit_sleepy_1.png",
+      "sit_sleepy_2.png",
+      "sit_sleepy_3.png"
+    ]
+  },
+  "turn": {
+    "fps": 6,
+    "loop": false,
+    "frames": 5,
+    "w": 108,
+    "h": 88,
+    "files": [
+      "turn_1.png",
+      "turn_2.png",
+      "turn_3.png",
+      "turn_4.png",
+      "turn_5.png"
+    ]
+  },
+  "snow_end": {
+    "fps": 6,
+    "loop": false,
+    "frames": 4,
+    "w": 110,
+    "h": 88,
+    "files": [
+      "snow_end_1.png",
+      "snow_end_2.png",
+      "snow_end_3.png",
+      "snow_end_4.png"
+    ]
+  },
+  "wet_end": {
+    "fps": 6,
+    "loop": false,
+    "frames": 4,
+    "w": 96,
+    "h": 88,
+    "files": [
+      "wet_end_1.png",
+      "wet_end_2.png",
+      "wet_end_3.png",
+      "wet_end_4.png"
+    ]
+  },
+  "sleepy_fall": {
+    "fps": 6,
+    "loop": false,
+    "frames": 4,
+    "w": 98,
+    "h": 88,
+    "files": [
+      "sleepy_fall_1.png",
+      "sleepy_fall_2.png",
+      "sleepy_fall_3.png",
+      "sleepy_fall_4.png"
+    ]
+  },
+  "wake_end": {
+    "fps": 6,
+    "loop": false,
+    "frames": 4,
+    "w": 102,
+    "h": 88,
+    "files": [
+      "wake_end_1.png",
+      "wake_end_2.png",
+      "wake_end_3.png",
+      "wake_end_4.png"
+    ]
+  },
+  "snow_start": {
+    "fps": 6,
+    "loop": false,
+    "frames": 4,
+    "w": 110,
+    "h": 89,
+    "files": [
+      "snow_start_1.png",
+      "snow_start_2.png",
+      "snow_start_3.png",
+      "snow_start_4.png"
+    ]
+  },
+  "wet_start": {
+    "fps": 6,
+    "loop": false,
+    "frames": 4,
+    "w": 96,
+    "h": 88,
+    "files": [
+      "wet_start_1.png",
+      "wet_start_2.png",
+      "wet_start_3.png",
+      "wet_start_4.png"
+    ]
+  }
+}
