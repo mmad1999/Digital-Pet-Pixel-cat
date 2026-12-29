@@ -40,7 +40,9 @@ It uses the real clock and real weather (Open-Meteo, free, no key) for Kermansha
 | `docs/PARTS.md` | Shopping list, prices in Iran, what to check before you pay |
 | `docs/WIRING.md` | Wire map for the board, screen, battery and charger |
 | `docs/BUILD.md` | Step-by-step build and first start |
-| `docs/FIRMWARE.md` | How to move the demo to the ESP32-S2 board |
+| `firmware/pixel_cat/` | ESP32-S2 firmware (Arduino sketch, pet logic, drawing, Wi-Fi weather) |
+| `docs/FIRMWARE.md` | How the firmware works, what is different from the demo |
+| `docs/GITHUB.md` | How to put the project on GitHub with Git Bash |
 
 ## Parts (short list)
 
@@ -60,7 +62,7 @@ Buy only a **module** («ماژول نمایشگر») with a board and 2.54 mm p
 
 - Browser demo: done (16 backgrounds, 15 animations).
 - Parts research for Iran: done, see [docs/PARTS.md](docs/PARTS.md).
-- ESP32-S2 firmware: not written yet, plan in [docs/FIRMWARE.md](docs/FIRMWARE.md).
+- ESP32-S2 firmware: written, not tested on a board yet (no parts). See [docs/FIRMWARE.md](docs/FIRMWARE.md).
 
 ## Put the project on GitHub
 

@@ -24,13 +24,22 @@ Use [PARTS.md](PARTS.md). Buy the LCD module and the ESP32-S2 Mini first. Check 
 2. Add the ESP32 board package: Boards Manager → search `esp32` → install **esp32 by Espressif**.
 3. Board: **ESP32S2 Dev Module**.
    Settings: USB CDC On Boot: **Enabled**, Flash Size: **4MB**, Partition Scheme: **Huge APP (3MB No OTA/1MB SPIFFS)** (or Default 4MB with spiffs).
-4. Install these libraries (Library Manager):
-   - **TFT_eSPI** (by Bodmer)
-   - **ArduinoJson** (by Benoit Blanchon)
+4. Install this library (Library Manager):
+   - **GFX Library for Arduino** (by moononournation, `Arduino_GFX`)
 
 ## Step 4 — Put the cat on the board
 
-The firmware is not written yet. The plan and the commands are in [FIRMWARE.md](FIRMWARE.md).
+1. Open the sketch `firmware/pixel_cat/pixel_cat.ino` in Arduino IDE 2.
+2. In `config.h` write your Wi-Fi name (`WIFI_SSID`) and password (`WIFI_PASSWORD`).
+3. In `pins.h` check the screen pins. Set `LCD_ILI9341` to `1` for an ILI9341 screen, or `0` for ST7789.
+4. Select board **ESP32S2 Dev Module** and the right COM port. Click **Upload**.
+5. Open Serial Monitor at 115200. You see the state of the cat, for example `[12s] sleeping | part 1 weather 1 snow 0 wet 0 screen on`.
+6. The screen shows the scene and the sleeping cat. Touch the pad (or short GPIO 5 to 3V3 for a test) to wake it.
+
+Optional touch pad: a TTP223 module. `VCC` → 3V3, `GND` → GND, `OUT` (or `DO`) → GPIO 5.
+Without the pad the cat still lives its full day: it wakes, looks around, walks, sleeps, and in rain or snow it shakes by itself when it wakes.
+
+Details and the file list: [FIRMWARE.md](FIRMWARE.md).
 
 ## Step 5 — Add the battery and the switch
 
@@ -52,8 +61,11 @@ The firmware is not written yet. The plan and the commands are in [FIRMWARE.md](
 | --- | --- |
 | Screen is white | `LED`/`BL` wire on GPIO 13 and 3.3 V; `RST` wire on GPIO 8 |
 | Screen is black | `VCC` on 3V3, `GND` on GND; check `CS` = 10 and `DC` = 9 |
-| Colours look wrong | wrong driver: change ILI9341 to ST7789 in `TFT_eSPI/User_Setup.h` |
-| Picture is inverted or shifted | set rotation 1 or 3 in `tft.setRotation()` |
+| Colours look wrong | wrong driver: set `LCD_ILI9341` to `0` (or `1`) in `pins.h` |
+| Picture is inverted or shifted | change `LCD_ROTATION` in `pins.h` from 1 to 3 |
+| Screen stays black after start | open Serial Monitor at 115200 and read the lines; check the `CS`, `DC`, `RST` wires |
+| No weather, clock shows daytime | check `WIFI_SSID` / `WIFI_PASSWORD` in `config.h`; the line `weather: fetch failed` shows in Serial Monitor |
+| Upload fails: sketch too big | Partition Scheme must be **Huge APP (3MB No APP OTA/1MB SPIFFS)**. The sketch uses 95% of it. |
 | Upload fails | hold button **0**, plug USB in, then click Upload |
 | Board not in the port list | set USB CDC On Boot: Enabled; use a data USB-C cable |
 | Battery does not charge | check battery + on B+ and − on B−; check the TP4056 LED |

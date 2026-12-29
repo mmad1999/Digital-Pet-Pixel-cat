@@ -1,73 +1,68 @@
-# ESP32-S2 firmware plan
+# ESP32-S2 firmware
 
-The browser demo is the reference. The firmware must do the same with the same art and the same timing table.
+The browser demo is the reference. The firmware does the same with the same art and the same timing table.
+It is written but **not tested on a board yet** (no parts here). The first build check is on your PC with Arduino IDE.
 
-Status: **not written yet** (the board is not here). This file is the plan, so the port can start the day the parts arrive.
+## Files (`firmware/pixel_cat/`)
 
-## How it fits together
-
-| Demo (PC) | Firmware (ESP32-S2) |
+| File | What is it |
 | --- | --- |
-| `S` state object | same `S` struct, same state names |
-| `T` timing table | same table, at the top of `pet.cpp` |
-| `update(dt)` | same function, called from the loop |
-| `render()` with Canvas 2D | TFT_eSPI sprite of 320 × 240 in 8-bit colour |
-| `fetch(FORECAST_URL)` | `HTTPClient` + `ArduinoJson` |
-| sprite PNG files | `sprites.h` arrays, made by a tool |
-| `pointerdown` | touch (XPT2046) or TTP223 pad |
+| `pixel_cat.ino` | `setup()` and `loop()`: Wi-Fi, clock, weather, touch pad, serial log |
+| `pet.h` / `pet.cpp` | the state machine and the timing table `T` (same as `web/pet.js`) |
+| `art.h` / `art.cpp` | drawing: 320 × 240 RGB565 frame buffer, scene, cat, particles |
+| `sprites.h` | generated: 16 backgrounds, 8 still pictures, 69 animation frames, one 256 colour palette |
+| `net.h` / `net.cpp` | Wi-Fi connect, Open-Meteo weather, weather code map |
+| `pins.h` | screen and touch GPIO numbers, `LCD_ILI9341` 1/0, `LCD_ROTATION` |
+| `config.h` | your Wi-Fi name and password, place for the weather |
 
-## Art to flash (8-bit, 256 colours)
+Library: **GFX Library for Arduino** (Arduino_GFX) only. No ArduinoJson: the firmware reads three numbers from the small answer with plain text search.
 
-Space, from the current art:
+Build check (done on a PC, not on a board): `arduino-cli compile` with board `esp32:esp32:esp32s2:CDCOnBoot=cdc,PartitionScheme=huge_app`, esp32 core 3.3.0 and Arduino_GFX 1.7.0. It builds with 0 warnings for both `LCD_ILI9341 1` and `LCD_ILI9341 0`. Nobody has seen the cat on a real screen yet.
 
-| Data | Pixels | 8-bit size |
-| --- | --- | --- |
-| 8 still sprites | 50,321 | ~50 KB |
-| 69 animation frames | 601,842 | ~600 KB |
-| 16 backgrounds (320 × 240) | 1,228,800 | ~1.23 MB |
-| **Total** | | **~1.88 MB** |
+## How the picture works
 
-4 MB flash: fits, with about 3 MB for the app in the "Huge APP" partition. Use an 8-bit palette and one shared palette (256 colours) for the whole game. One background can also stay in RGB565 if a scene looks better; 16 backgrounds in RGB565 is 2.4 MB, so 8-bit is the safe choice.
+- `tools/make_firmware_art.mjs` reads the PNG files in `web/sprites/`, makes one shared 256 colour palette (index 0 = transparent), and writes `sprites.h` with 1 byte per pixel.
+  Run it again after you change any PNG: `node tools/make_firmware_art.mjs`.
+- Data size: 1,880,963 bytes (16 background pictures 320 × 240, 8 still sprites, 69 frames). It sits in flash.
+- RAM: the picture is drawn in 8 horizontal bands of 30 rows. One band is 19.2 KB in RGB565. Global variables use 85 KB of the 320 KB RAM. No PSRAM needed.
+  (One full 320 × 240 frame buffer is 153.6 KB and does not link next to Wi-Fi: DRAM overflows.)
+- Each band is drawn into the band buffer and sent with `draw16bitRGBBitmap(0, y, fb, 320, 30)`.
+- Flash: the sketch is 3,000,938 bytes = 95% of the 3 MB app slot. You must use the **Huge APP (3MB No APP OTA/1MB SPIFFS)** partition. Only 5% is left, so a big addition may not fit.
+- Soft colours from the demo (alpha) are blended in RGB565. The picture is almost the same as the browser.
 
-Heap: a full 320 × 240 frame buffer is 76.8 KB in 8-bit. That fits in the S2's 320 KB RAM. No PSRAM needed.
+## What the cat does on the board
 
-## Files to create (in `firmware/`)
+Same as the demo: asleep at start, tap wakes, tap = happy, double-tap = walk, snow/rain builds on the cat, tap then = shake and clean, sleepy → asleep → screen off, day/night from the real hour in Kermanshah.
 
-```
-firmware/
-  pixel_cat/
-    pixel_cat.ino     setup(), loop(), Wi-Fi start
-    pet.h / pet.cpp   the demo logic, moved from web/pet.js line by line
-    art.h / art.cpp   draw scene and cat (TFT_eSPI sprites + flip)
-    sprites.h         generated: 16 backgrounds, 8 stills, 69 frames, palette
-    net.h / net.cpp   Wi-Fi connect + Open-Meteo fetch + weather code map
-    pins.h            screen and touch GPIO numbers (docs/WIRING.md)
-tools/
-  make_firmware_art.mjs   PNG -> 8-bit palette -> sprites.h
-```
+Differences from the browser:
 
-## Port order (one small step at a time)
+| Demo | Board |
+| --- | --- |
+| `S.timeMode` / `weatherMode` buttons | always real clock and real weather |
+| `S.real.fetch` every 10 min in the page | Wi-Fi on, fetch, Wi-Fi off again. Fetch runs only while the cat sleeps, because it blocks 1–2 s |
+| `ctx.drawImage(flipped)` | the same sprite drawn from right to left |
+| `screenOff` draws black | black picture and the backlight on GPIO 13 goes LOW |
+| touch on the canvas | one wire touch pad (TTP223) on GPIO 5: HIGH = tap. XPT2046 on the glass is not used |
+| `seq` state (wake-up show) | not used on the board; the cat starts asleep |
+| time from the PC | NTP (`pool.ntp.org`) + UTC offset from the weather answer (12600 s for Kermanshah) |
 
-1. **Static screen**: TFT_eSPI shows `bg_day_sun` and the `sit` sprite. Check rotation, colours, and no flicker.
-2. **State machine**: copy `T`, `S`, `setState`, `singleTap`, `doubleTap`, `update`. Print state changes to Serial. No drawing yet.
-3. **Drawing**: backgrounds, cat sprite with offsets (`OX`, `CAT_Y`), Zzz, hearts, particles. Timeline animations (`ANIMS`, `TRANS`).
-4. **Input**: XPT2046 touch, or TTP223 as one wire. Same `onPointerDown` logic with the 240 ms single-tap delay.
-5. **Clock**: current time from `time()` (UTC) + UTC offset from the weather answer. Set the clock with `configTime` or the epoch in the API reply.
-6. **Weather**: Wi-Fi connect, GET Open-Meteo, `weatherFromCode()`. Ask again every 10 minutes; every 1 minute after a fail.
-   Power saving: Wi-Fi off, wake every 10–15 minutes, fetch, go back to sleep. The rest of the time the cat stays in the state it was in (state in RTC memory).
-7. **Power**: screen off (backlight low, not full off) after `dayOff` / `nightOff`. Real deep sleep is a later step; measure first, then tune.
-8. **Final**: timing numbers go to `Preferences` (flash) so you can change them with a serial command, or keep them fixed in the table.
+## Clock and weather
 
-## Things that differ from the browser
+- After Wi-Fi connects the first time, `configTime` starts NTP. The board keeps the time in its own clock after Wi-Fi goes off.
+- Weather picture: code 0–1 → sun, 71/73/75/77/85/86 → snow, 51–67, 80–82, 95–99 → rain, all other → cloudy.
+- No Wi-Fi or no answer: the cat keeps its last weather picture and asks again after 1 minute.
+- No clock yet: the scene shows daytime until the first NTP sync.
 
-- The browser uses `requestAnimationFrame`; on the board use `millis()` and a max step of 50 ms.
-- `ctx.drawImage(flipped)` becomes a mirrored sprite (TFT_eSPI `pushImage` with reversed pixels) only for walking left.
-- Soft alpha shadows and "rgba" colours in the demo need a simple blend for the few pixels involved, or draw them as solid dither pixels.
-- Weather fetch blocks for about 1–2 s. Do it in the sleep state only, never in the middle of an animation.
-- Touch: the XPT2046 shares the SPI bus. Read touch first, then draw, and set a longer SPI clock for the screen.
+## Power notes
 
-## Open choices (decide when the parts are here)
+- Backlight off when the cat sleeps out (`dayOff` / `nightOff`). Wi-Fi is off between fetches.
+- Deep sleep is not in this version. Measure the battery first, then add deep sleep that keeps the state in RTC memory.
+- Timing numbers are fixed in the `T` table at the top of `pet.cpp`. Change them there and upload again.
 
-- 8-bit palette for everything (safe), or RGB565 for backgrounds if 8 MB flash is used.
-- Touch on the glass, or a TTP223 pad on the case. A pad is simpler and has no SPI sharing.
-- Non-touch variant: add auto-wake and auto-shake timers after the cat sleeps for a while.
+## First test order on the real board
+
+1. Upload. Check the Serial Monitor lines and the sleeping cat on the screen.
+2. Short GPIO 5 to 3V3 one time: the cat wakes up.
+3. Set `T.daySleepy = 5000`, `T.daySleep = 10000`, `T.dayOff = 15000` for a fast test of sleepy → sleep → screen off.
+4. Weather: set `PLACE` in `config.h` to a rainy or snowy place, or wait for real weather.
+5. Then add the battery.
