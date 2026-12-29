@@ -1,4 +1,4 @@
-# Pixel Cat — desk pet
+# Digital-Pet-Pixel-cat
 
 A small pixel-art grey tabby cat that lives on a 320 × 240 colour screen on your desk.
 It sleeps, wakes when you touch it, watches the sky, walks, and gets snow or rain on its fur.
@@ -61,6 +61,13 @@ Buy only a **module** («ماژول نمایشگر») with a board and 2.54 mm p
 - Browser demo: done (16 backgrounds, 15 animations).
 - Parts research for Iran: done, see [docs/PARTS.md](docs/PARTS.md).
 - ESP32-S2 firmware: not written yet, plan in [docs/FIRMWARE.md](docs/FIRMWARE.md).
+
+## Put the project on GitHub
+
+See [docs/GITHUB.md](docs/GITHUB.md) for the steps with Git Bash.
+
+After you push, the demo works at:
+<https://MohammadTirandaz.github.io/Digital-Pet-Pixel-cat/> (your GitHub user name must match).
 
 ## License
 
