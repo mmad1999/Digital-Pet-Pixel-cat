@@ -66,8 +66,24 @@ Use a **token**:
 
 1. GitHub → your picture → **Settings** → **Developer settings**.
 2. **Personal access tokens** → **Tokens (classic)** → **Generate new token (classic)**.
-3. Tick the `repo` box, set a name, click **Generate**.
-4. Copy the token and paste it as the password.
+3. Tick two boxes: `repo` **and** `workflow`. `workflow` is needed because the project has `.github/workflows/pages.yml` (the web demo deploy).
+4. Set a name, click **Generate**.
+5. Copy the token and paste it as the password.
+
+If you get this error:
+
+```
+! [remote rejected] ... refusing to allow a Personal Access Token to create or update workflow `.github/workflows/pages.yml' without `workflow` scope
+```
+
+The token has no `workflow` permission. Nothing was pushed, so no files were sent.
+Make a new token with **both** `repo` and `workflow` ticked (or open the old token → **Edit** → tick `workflow` → **Update token**). Then run the push line again:
+
+```
+git push -u origin main
+```
+
+Git may ask for the password again. Paste the new token.
 
 ## 5. Turn on the web demo (GitHub Pages)
 
