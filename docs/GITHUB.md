@@ -40,13 +40,25 @@ git config --global user.email "your-email@example.com"
 
 ## 4. Connect the folder to GitHub and push
 
+Type the name of your GitHub account. Do **not** type the signs `<` and `>`.
+Run the two lines one by one. Press Enter after each line.
+
 ```
 git remote add origin https://github.com/MohammadTirandaz/Digital-Pet-Pixel-cat.git
-git branch -M main
 git push -u origin main
 ```
 
-Replace `MohammadTirandaz` with your real GitHub user name.
+Example: if your GitHub user name is `mmad1999`, the first line is:
+
+```
+git remote add origin https://github.com/mmad1999/Digital-Pet-Pixel-cat.git
+```
+
+Why: in Git Bash the sign `<` means "read from a file". If you type `<name>`, Bash looks for a file with that name and says `No such file or directory`.
+
+If you get `remote origin already exists`, the first line was already done. Go to the next line.
+
+Also: the repository must exist on GitHub first (step 1).
 
 Git asks for your GitHub user name and password.
 GitHub does not accept your normal password for Git.
