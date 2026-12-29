@@ -30,7 +30,7 @@ Use [PARTS.md](PARTS.md). Buy the LCD module and the ESP32-S2 Mini first. Check 
 ## Step 4 — Put the cat on the board
 
 1. Open the sketch `firmware/pixel_cat/pixel_cat.ino` in Arduino IDE 2.
-2. In `config.h` write your Wi-Fi name (`WIFI_SSID`) and password (`WIFI_PASSWORD`).
+2. Copy `firmware/pixel_cat/secrets.example.h` to `firmware/pixel_cat/secrets.h` (in Git Bash: `cp firmware/pixel_cat/secrets.example.h firmware/pixel_cat/secrets.h`). In `secrets.h` write your Wi-Fi name (`WIFI_SSID`) and password (`WIFI_PASSWORD`). Git ignores `secrets.h`, so your password is not in the project on GitHub. Do not write it in `config.h`.
 3. In `pins.h` check the screen pins. Set `LCD_ILI9341` to `1` for an ILI9341 screen, or `0` for ST7789.
 4. Select board **ESP32S2 Dev Module** and the right COM port. Click **Upload**.
 5. Open Serial Monitor at 115200. You see the state of the cat, for example `[12s] sleeping | part 1 weather 1 snow 0 wet 0 screen on`.
@@ -64,7 +64,8 @@ Details and the file list: [FIRMWARE.md](FIRMWARE.md).
 | Colours look wrong | wrong driver: set `LCD_ILI9341` to `0` (or `1`) in `pins.h` |
 | Picture is inverted or shifted | change `LCD_ROTATION` in `pins.h` from 1 to 3 |
 | Screen stays black after start | open Serial Monitor at 115200 and read the lines; check the `CS`, `DC`, `RST` wires |
-| No weather, clock shows daytime | check `WIFI_SSID` / `WIFI_PASSWORD` in `config.h`; the line `weather: fetch failed` shows in Serial Monitor |
+| `#error No secrets.h` when you compile | copy `secrets.example.h` to `secrets.h` in the same folder and write your Wi-Fi name and password there |
+| No weather, clock shows daytime | check `WIFI_SSID` / `WIFI_PASSWORD` in `secrets.h`; the line `weather: fetch failed` shows in Serial Monitor |
 | Upload fails: sketch too big | Partition Scheme must be **Huge APP (3MB No APP OTA/1MB SPIFFS)**. The sketch uses 95% of it. |
 | Upload fails | hold button **0**, plug USB in, then click Upload |
 | Board not in the port list | set USB CDC On Boot: Enabled; use a data USB-C cable |

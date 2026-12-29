@@ -2,8 +2,10 @@
 // Same cat as the browser demo (web/pet.js). Plain code, no AI in the cat.
 //
 // Before upload:
-//   1. Fill WIFI_SSID and WIFI_PASSWORD in config.h.
+//   1. Copy secrets.example.h to secrets.h and fill WIFI_SSID and WIFI_PASSWORD there.
+//      (secrets.h is ignored by git, so your password stays off GitHub.)
 //   2. Check pins.h (screen pins and driver: ILI9341 = 1, ST7789 = 0).
+//      Place for the weather (lat/lon/timezone) is in config.h.
 //   3. Arduino IDE: install "GFX Library for Arduino" (Arduino_GFX) from Library Manager.
 //   4. Board: ESP32S2 Dev Module. USB CDC On Boot: Enabled.
 //   See docs/BUILD.md and docs/FIRMWARE.md.

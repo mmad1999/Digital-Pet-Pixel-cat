@@ -1,8 +1,17 @@
-// Your Wi-Fi and place. Change these two lines before you upload.
+// Public settings: your place for the weather, and the Wi-Fi keys.
+// This file is in git. Do NOT write your password here.
+// Your Wi-Fi name and password go in secrets.h (copy it from secrets.example.h).
 #pragma once
 
-#define WIFI_SSID     "YOUR_WIFI_NAME"
-#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#if defined(__has_include)
+#  if __has_include("secrets.h")
+#    include "secrets.h"
+#  else
+#    error "No secrets.h. Copy secrets.example.h to secrets.h in this folder. Write WIFI_SSID and WIFI_PASSWORD in secrets.h. Git ignores secrets.h, so your password stays off GitHub."
+#  endif
+#else
+#  include "secrets.h"
+#endif
 
 // Kermanshah, Iran. For another city use https://open-meteo.com/en/docs (lat, lon, timezone)
 #define PLACE_LAT        "34.31417"

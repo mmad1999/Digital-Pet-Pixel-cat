@@ -13,7 +13,9 @@ It is written but **not tested on a board yet** (no parts here). The first build
 | `sprites.h` | generated: 16 backgrounds, 8 still pictures, 69 animation frames, one 256 colour palette |
 | `net.h` / `net.cpp` | Wi-Fi connect, Open-Meteo weather, weather code map |
 | `pins.h` | screen and touch GPIO numbers, `LCD_ILI9341` 1/0, `LCD_ROTATION` |
-| `config.h` | your Wi-Fi name and password, place for the weather |
+| `config.h` | place for the weather (lat, lon, timezone). In git. No password here |
+| `secrets.example.h` | template for your Wi-Fi name and password. In git |
+| `secrets.h` | your real Wi-Fi name and password. **Not in git** (`.gitignore`). Copy it from `secrets.example.h` before you compile |
 
 Library: **GFX Library for Arduino** (Arduino_GFX) only. No ArduinoJson: the firmware reads three numbers from the small answer with plain text search.
 
